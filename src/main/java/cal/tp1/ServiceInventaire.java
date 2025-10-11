@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ServiceInventaire {
-    private List<Chaussette> inventaire = new ArrayList<>();
+    private final List<Chaussette> inventaire = new ArrayList<>();
 
     public void ajouterChaussette (Chaussette c) {
         inventaire.add(c);
@@ -30,7 +30,7 @@ public class ServiceInventaire {
     }
 
     public List<Chaussette> listerChaussettes(){
-        return inventaire
+        return inventaire;
     }
 
     public List<Chaussette> rechercherChaussette(String couleur, String taille) {
