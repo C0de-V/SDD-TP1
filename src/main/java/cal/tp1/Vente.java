@@ -1,0 +1,56 @@
+package cal.tp1;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class Vente {
+    private int identifiant;
+    private Date dateVente;
+    private double total;
+    private List<Chaussette> chaussettes = new ArrayList<>();
+
+    public Vente (int id, Date dateVente) {
+        this.identifiant = id;
+        this.dateVente = dateVente;
+        this.total = 0.0;
+    }
+
+    public Vente (){
+    }
+
+    public int getIdentifiant() {
+        return identifiant;
+    }
+
+    public Date getDateVente() {
+        return dateVente;
+    }
+
+    public double getTotal() {
+        return total;
+    }
+
+    public List<Chaussette> getChaussettes() {
+        return chaussettes;
+    }
+
+    public void setIdentifiant(int identifiant) {
+        this.identifiant = identifiant;
+    }
+
+    public void setDateVente(Date dateVente) {
+        this.dateVente = dateVente;
+    }
+
+    public void ajouterChaussette (Chaussette chaussette) {
+        chaussettes.add(chaussette);
+        calculerTotal();
+    }
+
+    public void calculerTotal(){
+        for (Chaussette chaussette : chaussettes) {
+            total += chaussette.getPrix();
+        }
+    }
+}
