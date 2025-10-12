@@ -15,20 +15,35 @@ import java.util.List;
 public class ControleurVente {
     ServiceVente serviceVente = new ServiceVente();
 
-    public void handle (HttpExchange echange) throws IOException {
+    public void handle (HttpExchange echange) throws IOException, ParseException {
         String typeRequete = echange.getRequestMethod();
 
         switch (typeRequete) {
             case "GET":
-                break;
+                String filtre = echange.getRequestURI().getQuery();
 
+                if (filtre != null && filtre.contains("id=")) {
+                    int id = Integer.parseInt(filtre.split("id=")[1]);
+                    rechercherVenteParId(echange, id);
+                } else if (filtre != null && filtre.contains("date=")) {
+                    String dateStr = filtre.split("date=")[1];
+                    rechercherVenteParDate(echange, dateStr);
+                } else {
+                    listerVentes(echange);
+                }
+                break;
             case "POST":
-                break;
-
-            case "PUT":
-
+                creerVente(echange);
                 break;
             case "DELETE":
+                String filtreDelete = echange.getRequestURI().getQuery();
+
+                if (filtreDelete != null && filtreDelete.contains("id=")) {
+                    int id = Integer.parseInt(filtreDelete.split("id=")[1]);
+                    annulerVente(echange, id);
+                } else {
+                    echange.sendResponseHeaders(400, -1);
+                }
                 break;
             default:
                 echange.sendResponseHeaders(405, -1);
@@ -119,7 +134,12 @@ public class ControleurVente {
 
     private void rechercherVenteParDate(HttpExchange echange, String date) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        Date dateRecherche = dateFormat.parse(date);
+        try {
+            Date dateRecherche = dateFormat.parse(date);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+
 
         Vente vente = serviceVente.rechercherVenteParDate(dateRecherche);
 
