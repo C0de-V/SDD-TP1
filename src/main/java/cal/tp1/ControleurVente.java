@@ -15,7 +15,7 @@ import java.util.List;
 public class ControleurVente {
     ServiceVente serviceVente = new ServiceVente();
 
-    public void handle (HttpExchange echange) throws IOException, ParseException {
+    public void handle (HttpExchange echange) throws IOException {
         String typeRequete = echange.getRequestMethod();
 
         switch (typeRequete) {
@@ -132,30 +132,32 @@ public class ControleurVente {
         }
     }
 
-    private void rechercherVenteParDate(HttpExchange echange, String date) throws ParseException {
+    private void rechercherVenteParDate(HttpExchange echange, String date) {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
         try {
             Date dateRecherche = dateFormat.parse(date);
+            Vente vente = serviceVente.rechercherVenteParDate(dateRecherche);
+
+            ObjectMapper mapper = new ObjectMapper();
+            try {
+                String reponse = mapper.writeValueAsString(vente);
+                byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+                echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+                echange.sendResponseHeaders(200, reponseEncodee.length);
+
+                echange.getResponseBody().write(reponseEncodee);
+                echange.getResponseBody().close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
-
-
-        Vente vente = serviceVente.rechercherVenteParDate(dateRecherche);
-
-        ObjectMapper mapper = new ObjectMapper();
-
-        try {
-            String reponse = mapper.writeValueAsString(vente);
-            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
-
-            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
-            echange.sendResponseHeaders(200, reponseEncodee.length);
-
-            echange.getResponseBody().write(reponseEncodee);
-            echange.getResponseBody().close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            try {
+                echange.sendResponseHeaders(400, -1);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 }
