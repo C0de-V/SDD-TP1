@@ -1,7 +1,5 @@
 package cal.tp1;
 
-import com.fasterxml.jackson.core.exc.StreamReadException;
-import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 
@@ -10,8 +8,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.List;
 
-public class ControleurInventaire {
+public class ControleurChaussette {
 
     ServiceInventaire serviceInventaire = new ServiceInventaire();
 
@@ -22,10 +21,9 @@ public class ControleurInventaire {
                 case "GET":
                     break;
                 case "POST":
-                    ajouterPaireChaussette(echange);
+                    ajouterChaussette(echange);
                     break;
                 case "PUT":
-                    modifierChaussette(echange);
                     break;
                 case "DELETE":
                     break;
@@ -40,7 +38,7 @@ public class ControleurInventaire {
     }
 
 
-    private void ajouterPaireChaussette(HttpExchange echange) {
+    private void ajouterChaussette(HttpExchange echange) {
         InputStream corpRequete = echange.getRequestBody();
         InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
 
@@ -105,4 +103,24 @@ public class ControleurInventaire {
             throw new RuntimeException(e);
         }
     }
+
+    private void listerChaussettes(HttpExchange echange) {
+        List<Chaussette> chaussettes = serviceInventaire.listerChaussettes();
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String reponse = mapper.writeValueAsString(chaussettes);
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            echange.sendResponseHeaders(200, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
