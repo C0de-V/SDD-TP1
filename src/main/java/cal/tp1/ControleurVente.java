@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -115,8 +117,11 @@ public class ControleurVente {
         }
     }
 
-    private void rechercherVenteParDate(HttpExchange echange, Date date) {
-        Vente vente = serviceVente.rechercherVenteParDate(date);
+    private void rechercherVenteParDate(HttpExchange echange, String date) throws ParseException {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Date dateRecherche = dateFormat.parse(date);
+
+        Vente vente = serviceVente.rechercherVenteParDate(dateRecherche);
 
         ObjectMapper mapper = new ObjectMapper();
 
@@ -133,5 +138,4 @@ public class ControleurVente {
             throw new RuntimeException(e);
         }
     }
-
 }
