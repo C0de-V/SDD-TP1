@@ -14,7 +14,7 @@ public class Chaussette {
         this.typeTissu = typeTissu;
         this.prix = prix;
     }
-    public Chaussette {
+    public Chaussette () {
     }
 
     public int getIdentifiant() {

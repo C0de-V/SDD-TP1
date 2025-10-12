@@ -1,13 +1,37 @@
 package cal.tp1;
 
-/**
- * Hello world!
- *
- */
-public class App 
-{
-    public static void main( String[] args )
-    {
-        System.out.println( "Hello World!" );
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+
+
+public class App {
+    public static void main(String[] args) throws IOException {
+        HttpServer serveur = HttpServer.create(new InetSocketAddress(8000), 0);
+
+        serveur.createContext("/accueil", new HttpHandler() {
+            @Override
+            public void handle(HttpExchange echange) throws IOException {
+                String response = "Bienvenue sur la page d'accueil !";
+                echange.sendResponseHeaders(200, response.length());
+                OutputStream os = echange.getResponseBody();
+                os.write(response.getBytes());
+                os.close();
+            }
+        });
+
+        serveur.createContext("/inventaire", new ControleurChaussette());
+        serveur.createContext("/Ventes", new ControleurVente());
+
+        serveur.setExecutor(null);
+        serveur.start();
     }
 }
+
+
+
+
