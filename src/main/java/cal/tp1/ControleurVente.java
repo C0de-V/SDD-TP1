@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 
 public class ControleurVente {
@@ -97,6 +98,25 @@ public class ControleurVente {
 
     private void rechercherVenteParId(HttpExchange echange, int id) {
         Vente vente = serviceVente.rechercherVente(id);
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String reponse = mapper.writeValueAsString(vente);
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            echange.sendResponseHeaders(200, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void rechercherVenteParDate(HttpExchange echange, Date date) {
+        Vente vente = serviceVente.rechercherVenteParDate(date);
 
         ObjectMapper mapper = new ObjectMapper();
 
