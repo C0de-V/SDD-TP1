@@ -1,0 +1,59 @@
+package cal.tp1;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpExchange;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+public class ControleurVente {
+    ServiceVente serviceVente = new ServiceVente();
+
+    public void handle (HttpExchange echange) throws IOException {
+        String typeRequete = echange.getRequestMethod();
+
+        switch (typeRequete) {
+            case "GET":
+                break;
+
+            case "POST":
+                break;
+
+            case "PUT":
+
+                break;
+            case "DELETE":
+                break;
+            default:
+                echange.sendResponseHeaders(405, -1);
+                break;
+        }
+    }
+
+    private void creerVente(HttpExchange echange) {
+        InputStream corpRequete = echange.getRequestBody();
+        InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            Vente vente = mapper.readValue(lecteur, Vente.class);
+
+            serviceVente.creerVente(vente);
+
+            String reponse = "La vente a bien été créée";
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+            echange.sendResponseHeaders(201, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+}
