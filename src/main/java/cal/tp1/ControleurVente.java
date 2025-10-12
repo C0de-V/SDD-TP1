@@ -95,4 +95,23 @@ public class ControleurVente {
         }
     }
 
+    private void rechercherVenteParId(HttpExchange echange, int id) {
+        Vente vente = serviceVente.rechercherVente(id);
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String reponse = mapper.writeValueAsString(vente);
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            echange.sendResponseHeaders(200, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
