@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
-import java.util.Date;
 import java.util.List;
 
 public class ControleurChaussette {
@@ -17,24 +16,55 @@ public class ControleurChaussette {
 
     public void handle (HttpExchange echange) throws IOException {
         String typeRequete = echange.getRequestMethod();
-        try {
-            switch (typeRequete) {
-                case "GET":
-                    break;
-                case "POST":
-                    ajouterChaussette(echange);
-                    break;
-                case "PUT":
-                    break;
-                case "DELETE":
-                    break;
-                default:
-                    echange.sendResponseHeaders(405, -1);
-                    break;
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur JDBC: " + e.getMessage());
-            e.printStackTrace();
+
+        switch (typeRequete) {
+            case "GET":
+                String filtre = echange.getRequestURI().getQuery();
+
+                if (filtre != null && filtre.contains("couleur=")) {
+                    String couleur = filtre.split("couleur=")[1];
+                    if (filtre.contains("&taille=")) {
+                        String[] parties = filtre.split("&taille=");
+                        couleur = parties[0].split("couleur=")[1];
+                        String taille = parties[1];
+                        rechercherChaussettes(echange, couleur, taille);
+                    } else {
+                        rechercherChaussettes(echange, couleur, null);
+                    }
+                } else if (filtre != null && filtre.contains("taille=")) {
+                    String taille = filtre.split("taille=")[1];
+
+                    rechercherChaussettes(echange, null, taille);
+                } else {
+                    listerChaussettes(echange);
+                }
+                break;
+            case "POST":
+                ajouterChaussette(echange);
+                break;
+            case "PUT":
+                String filtrePut = echange.getRequestURI().getQuery();
+
+                if (filtrePut != null && filtrePut.contains("id=")) {
+                    int id = Integer.parseInt(filtrePut.split("id=")[1]);
+                    modifierChaussette(echange, id);
+                } else {
+                    echange.sendResponseHeaders(400, -1);
+                }
+                break;
+            case "DELETE":
+                String filtreDelete = echange.getRequestURI().getQuery();
+
+                if (filtreDelete != null && filtreDelete.contains("id=")) {
+                    int id = Integer.parseInt(filtreDelete.split("id=")[1]);
+                    supprimerChaussette(echange, id);
+                } else {
+                    echange.sendResponseHeaders(400, -1);
+                }
+                break;
+            default:
+                echange.sendResponseHeaders(405, -1);
+                break;
         }
     }
 
@@ -64,7 +94,7 @@ public class ControleurChaussette {
         }
     }
 
-    private void modifierChaussette (HttpExchange echange, int id) {
+    private void modifierChaussette (HttpExchange echange, int id){
         InputStream corpRequete = echange.getRequestBody();
         InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
 
@@ -88,7 +118,7 @@ public class ControleurChaussette {
         }
     }
 
-    private void supprimerChaussette (HttpExchange echange, int id) {
+    private void supprimerChaussette (HttpExchange echange, int id){
         try {
             serviceInventaire.supprimerChaussette(id);
 
@@ -105,7 +135,7 @@ public class ControleurChaussette {
         }
     }
 
-    private void listerChaussettes (HttpExchange echange) {
+    private void listerChaussettes (HttpExchange echange){
         List<Chaussette> chaussettes = serviceInventaire.listerChaussettes();
 
         ObjectMapper mapper = new ObjectMapper();
@@ -124,7 +154,7 @@ public class ControleurChaussette {
         }
     }
 
-    private void rechercherChaussettes (HttpExchange echange, String couleur, String taille) {
+    private void rechercherChaussettes (HttpExchange echange, String couleur, String taille){
         List<Chaussette> resultats = serviceInventaire.rechercherChaussette(couleur, taille);
 
         ObjectMapper mapper = new ObjectMapper();
