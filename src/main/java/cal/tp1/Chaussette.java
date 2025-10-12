@@ -14,6 +14,7 @@ public class Chaussette {
         this.typeTissu = typeTissu;
         this.prix = prix;
     }
+
     public Chaussette () {
     }
 

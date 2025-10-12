@@ -138,7 +138,7 @@ public class ControleurVente implements HttpHandler {
 
         try {
             Date dateRecherche = dateFormat.parse(date);
-            Vente vente = serviceVente.rechercherVenteParDate(dateRecherche);
+            List<Vente> vente = serviceVente.rechercherVenteParDate(dateRecherche);
 
             ObjectMapper mapper = new ObjectMapper();
             try {

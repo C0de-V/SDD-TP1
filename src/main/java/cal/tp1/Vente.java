@@ -8,7 +8,7 @@ public class Vente {
     private int identifiant;
     private Date dateVente;
     private double total;
-    private List<Chaussette> chaussettes = new ArrayList<>();
+    private final List<Chaussette> chaussettes = new ArrayList<>();
 
     public Vente (int id, Date dateVente) {
         this.identifiant = id;

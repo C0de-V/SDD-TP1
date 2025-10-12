@@ -8,12 +8,26 @@ public class ServiceVente {
     private List<Vente> ventes = new ArrayList<>();
 
     public void creerVente(Vente v) {
+        ServiceInventaire serviceInventaire = new ServiceInventaire();
+
         ventes.add(v);
+
+        for (Chaussette chaussette : v.getChaussettes()) {
+            serviceInventaire.supprimerChaussette(chaussette.getIdentifiant());
+        }
     }
 
     public void annulerVente (int id) {
+        ServiceInventaire serviceInventaire = new ServiceInventaire();
+
         for (int i = 0; i < ventes.size(); i++){
+            Vente vente = ventes.get(i);
+
             if (ventes.get(i).getIdentifiant() == id){
+                for (Chaussette chaussette : vente.getChaussettes()){
+                    serviceInventaire.ajouterChaussette(chaussette);
+                }
+
                 ventes.remove(i);
                 break;
             }
@@ -33,12 +47,14 @@ public class ServiceVente {
         return null;
     }
 
-    public Vente rechercherVenteParDate (Date date) {
+    public List<Vente> rechercherVenteParDate (Date date) {
+        List<Vente> resultats = new ArrayList<>();
+
         for (Vente vente : ventes) {
             if (vente.getDateVente().equals(date)) {
-                return vente;
+                resultats.add(vente);
             }
         }
-        return null;
+        return resultats;
     }
 }
