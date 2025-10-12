@@ -32,7 +32,7 @@ public class ControleurVente {
         }
     }
 
-    private void creerVente(HttpExchange echange) {
+    private void creerVente (HttpExchange echange) {
         InputStream corpRequete = echange.getRequestBody();
         InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
 
@@ -56,4 +56,22 @@ public class ControleurVente {
             throw new RuntimeException(e);
         }
     }
+
+    private void annulerVente(HttpExchange echange, int id) {
+        try {
+            serviceVente.annulerVente(id);
+
+            String reponse = "La vente a bien été annulée";
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+            echange.sendResponseHeaders(200, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
