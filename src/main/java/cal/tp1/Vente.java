@@ -49,7 +49,7 @@ public class Vente {
 
     public void ajouterChaussette (Chaussette chaussette) {
         chaussettes.add(chaussette);
-        calculerTotal();
+        total = calculerTotal();
     }
 
     public double calculerTotal(){
