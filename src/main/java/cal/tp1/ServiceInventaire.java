@@ -36,11 +36,22 @@ public class ServiceInventaire {
     public List<Chaussette> rechercherChaussette(String couleur, String taille) {
         List<Chaussette> resultat = new ArrayList<>();
 
-        for (Chaussette chaussette: inventaire) {
-            if (chaussette.getCouleur().equalsIgnoreCase(couleur) && chaussette.getTaille().equalsIgnoreCase(taille)){
+        for (Chaussette chaussette : inventaire) {
+            boolean correspond = true;
+
+            if (couleur != null && !chaussette.getCouleur().equalsIgnoreCase(couleur)) {
+                correspond = false;
+            }
+
+            if (taille != null && !chaussette.getTaille().equalsIgnoreCase(taille)) {
+                correspond = false;
+            }
+
+            if (correspond) {
                 resultat.add(chaussette);
             }
         }
+
         return resultat;
     }
 }
