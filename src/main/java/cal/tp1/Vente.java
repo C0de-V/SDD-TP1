@@ -48,9 +48,11 @@ public class Vente {
         calculerTotal();
     }
 
-    public void calculerTotal(){
+    public double calculerTotal(){
+        double totalVente = 0.0;
         for (Chaussette chaussette : chaussettes) {
-            total += chaussette.getPrix();
+            totalVente += chaussette.getPrix();
         }
+        return totalVente;
     }
 }

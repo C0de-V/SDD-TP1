@@ -13,6 +13,8 @@ public class App {
     public static void main(String[] args) throws IOException {
         HttpServer serveur = HttpServer.create(new InetSocketAddress(8000), 0);
 
+        ServiceInventaire inventaire = new ServiceInventaire();
+
         serveur.createContext("/accueil", new HttpHandler() {
             @Override
             public void handle(HttpExchange echange) throws IOException {
@@ -24,8 +26,8 @@ public class App {
             }
         });
 
-        serveur.createContext("/inventaire", new ControleurChaussette());
-        serveur.createContext("/Ventes", new ControleurVente());
+        serveur.createContext("/inventaire", new ControleurChaussette(inventaire));
+        serveur.createContext("/ventes", new ControleurVente(inventaire));
 
         serveur.setExecutor(null);
         serveur.start();

@@ -14,7 +14,11 @@ import java.util.Date;
 import java.util.List;
 
 public class ControleurVente implements HttpHandler {
-    ServiceVente serviceVente = new ServiceVente();
+    private final ServiceVente serviceVente;
+
+    public ControleurVente(ServiceInventaire serviceInventaire) {
+        this.serviceVente = new ServiceVente(serviceInventaire);
+    }
 
     public void handle (HttpExchange echange) throws IOException {
         String typeRequete = echange.getRequestMethod();

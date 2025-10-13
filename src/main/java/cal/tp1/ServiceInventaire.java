@@ -37,17 +37,7 @@ public class ServiceInventaire {
         List<Chaussette> resultat = new ArrayList<>();
 
         for (Chaussette chaussette: inventaire) {
-            boolean chaussetteCorrespondante = true;
-
-            if (chaussette.getCouleur().equalsIgnoreCase(couleur)){
-                chaussetteCorrespondante = false;
-            }
-
-            if (chaussette.getTaille().equalsIgnoreCase(taille)) {
-                chaussetteCorrespondante = false;
-            }
-
-            if (chaussetteCorrespondante) {
+            if (chaussette.getCouleur().equalsIgnoreCase(couleur) && chaussette.getTaille().equalsIgnoreCase(taille)){
                 resultat.add(chaussette);
             }
         }

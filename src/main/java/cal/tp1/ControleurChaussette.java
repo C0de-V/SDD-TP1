@@ -12,7 +12,11 @@ import java.util.List;
 
 public class ControleurChaussette implements HttpHandler {
 
-    ServiceInventaire serviceInventaire = new ServiceInventaire();
+    private final ServiceInventaire serviceInventaire;
+
+    public ControleurChaussette(ServiceInventaire serviceInventaire) {
+        this.serviceInventaire = serviceInventaire;
+    }
 
     public void handle (HttpExchange echange) throws IOException {
         String typeRequete = echange.getRequestMethod();

@@ -5,11 +5,14 @@ import java.util.Date;
 import java.util.List;
 
 public class ServiceVente {
-    private List<Vente> ventes = new ArrayList<>();
+    private final List<Vente> ventes = new ArrayList<>();
+    private final ServiceInventaire serviceInventaire;
+
+    public ServiceVente(ServiceInventaire serviceInventaire) {
+        this.serviceInventaire = serviceInventaire;
+    }
 
     public void creerVente(Vente v) {
-        ServiceInventaire serviceInventaire = new ServiceInventaire();
-
         ventes.add(v);
 
         for (Chaussette chaussette : v.getChaussettes()) {
@@ -18,8 +21,6 @@ public class ServiceVente {
     }
 
     public void annulerVente (int id) {
-        ServiceInventaire serviceInventaire = new ServiceInventaire();
-
         for (int i = 0; i < ventes.size(); i++){
             Vente vente = ventes.get(i);
 
