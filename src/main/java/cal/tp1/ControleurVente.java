@@ -16,8 +16,8 @@ import java.util.List;
 public class ControleurVente implements HttpHandler {
     private final ServiceVente serviceVente;
 
-    public ControleurVente(ServiceInventaire serviceInventaire) {
-        this.serviceVente = new ServiceVente(serviceInventaire);
+    public ControleurVente(ServiceVente serviceVente) {
+        this.serviceVente = serviceVente;
     }
 
     public void handle (HttpExchange echange) throws IOException {
