@@ -123,6 +123,7 @@ public class ControleurChaussette implements HttpHandler {
                 echange.sendResponseHeaders(400, -1);
                 return;
             }
+            chaussette.setIdentifiant(id);
 
             serviceInventaire.modifierChaussette(id, chaussette);
 
