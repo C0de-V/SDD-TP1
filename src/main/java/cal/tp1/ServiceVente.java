@@ -1,5 +1,6 @@
 package cal.tp1;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -51,8 +52,12 @@ public class ServiceVente {
     public List<Vente> rechercherVenteParDate (Date date) {
         List<Vente> resultats = new ArrayList<>();
 
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        String dateRechercheStr = dateFormat.format(date);
+
         for (Vente vente : ventes) {
-            if (vente.getDateVente().equals(date)) {
+            String dateVenteStr = dateFormat.format(vente.getDateVente());
+            if (dateVenteStr.equals(dateRechercheStr)) {
                 resultats.add(vente);
             }
         }
