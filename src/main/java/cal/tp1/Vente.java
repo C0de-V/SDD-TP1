@@ -9,7 +9,7 @@ import java.util.List;
 public class Vente {
     private int identifiant;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd") //Code AI
     private Date dateVente;
     private double total;
     private final List<Chaussette> chaussettes = new ArrayList<>();

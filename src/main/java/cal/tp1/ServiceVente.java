@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 
 public class ServiceVente {
     private final List<Vente> ventes = new ArrayList<>();
@@ -52,11 +53,13 @@ public class ServiceVente {
     public List<Vente> rechercherVenteParDate (Date date) {
         List<Vente> resultats = new ArrayList<>();
 
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        String dateRechercheStr = dateFormat.format(date);
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); //Code AI
+        dateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); //Code AI
+        String dateRechercheStr = dateFormat.format(date); //Code AI
 
         for (Vente vente : ventes) {
             String dateVenteStr = dateFormat.format(vente.getDateVente());
+
             if (dateVenteStr.equals(dateRechercheStr)) {
                 resultats.add(vente);
             }

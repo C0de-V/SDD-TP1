@@ -12,6 +12,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 
 public class ControleurVente implements HttpHandler {
     private final ServiceVente serviceVente = new ServiceVente(ControleurChaussette.serviceInventaire);
@@ -146,10 +147,11 @@ public class ControleurVente implements HttpHandler {
     }
 
     private void rechercherVenteParDate(HttpExchange echange, String date) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); //Code AI
 
         try {
-            Date dateRecherche = dateFormat.parse(date);
+            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); //Code AI
+            Date dateRecherche = dateFormat.parse(date); //Code AI
             List<Vente> vente = serviceVente.rechercherVenteParDate(dateRecherche);
 
             ObjectMapper mapper = new ObjectMapper();
