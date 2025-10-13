@@ -1,11 +1,15 @@
 package cal.tp1;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 public class Vente {
     private int identifiant;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date dateVente;
     private double total;
     private final List<Chaussette> chaussettes = new ArrayList<>();
