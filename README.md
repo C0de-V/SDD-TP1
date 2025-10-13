@@ -51,6 +51,23 @@ POST /ventes : crée une nouvelle vente
 
 DELETE /ventes?id={id} : annule une vente existante.
 
+
+### Inventaire:
+
+GET /inventaire : liste toutes les chaussettes dans l'inventaire.
+
+GET /inventaire?couleur={couleur} : récupère les chaussettes grâce à la couleur.
+
+GET /inventaire?taille={taille} : récupère les chaussettes grâce à la taille.
+
+GET /inventaire?couleur={couleur}&taille={taille} : récupère les chaussettes grâce à la couleur et la taille.
+
+POST /inventaire : ajoute une nouvelle chaussette à l'inventaire.
+
+PUT /inventaire?id={id} : modifie une chaussette existante dans l'inventaire.
+
+DELETE /inventaire?id={id} : supprime une chaussette de l'inventaire.
+
 ---
 ## Jeu de test:
 
