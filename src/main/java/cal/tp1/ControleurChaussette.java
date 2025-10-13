@@ -79,6 +79,17 @@ public class ControleurChaussette implements HttpHandler {
         try {
             Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
 
+            if (chaussette.getIdentifiant() <= 0 ||
+                    chaussette.getCouleur() == null ||
+                    chaussette.getTaille() == null ||
+                    chaussette.getTypeTissu() == null ||
+                    chaussette.getPrix() <= 0) {
+
+                echange.sendResponseHeaders(400, -1);
+                return;
+            }
+
+
             serviceInventaire.ajouterChaussette(chaussette);
 
             String reponse = "La chaussette a bien été ajoutée";
@@ -103,6 +114,15 @@ public class ControleurChaussette implements HttpHandler {
 
         try {
             Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
+
+            if (chaussette.getCouleur() == null ||
+                    chaussette.getTaille() == null ||
+                    chaussette.getTypeTissu() == null ||
+                    chaussette.getPrix() <= 0) {
+
+                echange.sendResponseHeaders(400, -1);
+                return;
+            }
 
             serviceInventaire.modifierChaussette(id, chaussette);
 

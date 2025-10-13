@@ -62,6 +62,11 @@ public class ControleurVente implements HttpHandler {
         try {
             Vente vente = mapper.readValue(lecteur, Vente.class);
 
+            if (vente.getIdentifiant() <= 0 || vente.getDateVente() == null || vente.getChaussettes().isEmpty()) {
+                echange.sendResponseHeaders(400, -1);
+                return;
+            }
+
             serviceVente.creerVente(vente);
 
             String reponse = "La vente a bien été créée";
@@ -116,11 +121,17 @@ public class ControleurVente implements HttpHandler {
     }
 
     private void rechercherVenteParId(HttpExchange echange, int id) {
-        Vente vente = serviceVente.rechercherVente(id);
-
-        ObjectMapper mapper = new ObjectMapper();
-
         try {
+            Vente vente = serviceVente.rechercherVente(id);
+
+            if (vente == null) {
+                echange.sendResponseHeaders(404, -1);
+                return;
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+
+
             String reponse = mapper.writeValueAsString(vente);
             byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
