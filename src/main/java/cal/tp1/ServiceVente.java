@@ -17,6 +17,7 @@ public class ServiceVente {
     public void creerVente(Vente v) {
         ventes.add(v);
 
+        // ok
         for (Chaussette chaussette : v.getChaussettes()) {
             serviceInventaire.supprimerChaussette(chaussette.getIdentifiant());
         }

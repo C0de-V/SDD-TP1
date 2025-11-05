@@ -22,6 +22,7 @@ public class ControleurChaussette implements HttpHandler {
             case "GET":
                 String filtre = echange.getRequestURI().getQuery();
 
+                // Peut etre que tu devrais avoir une methode dédiée au filtre
                 if (filtre != null && filtre.contains("couleur=")) {
                     String couleur = filtre.split("couleur=")[1];
                     if (filtre.contains("&taille=")) {
@@ -79,6 +80,7 @@ public class ControleurChaussette implements HttpHandler {
         try {
             Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
 
+            // La aussi, extrait le controle dans une autre methode
             if (chaussette.getIdentifiant() <= 0 ||
                     chaussette.getCouleur() == null ||
                     chaussette.getTaille() == null ||
