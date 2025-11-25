@@ -1,5 +1,7 @@
-package cal.tp1;
+package cal.tp1.presentation;
 
+import cal.tp1.presentation.controleurs.ControleurChaussette;
+import cal.tp1.presentation.controleurs.ControleurVente;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;

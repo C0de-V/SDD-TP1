@@ -1,4 +1,4 @@
-package cal.tp1;
+package cal.tp1.metier.modeles;
 
 public class Chaussette {
     private int identifiant;

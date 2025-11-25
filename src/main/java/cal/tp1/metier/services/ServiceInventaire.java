@@ -1,4 +1,6 @@
-package cal.tp1;
+package cal.tp1.metier.services;
+
+import cal.tp1.metier.modeles.Chaussette;
 
 import java.util.ArrayList;
 import java.util.List;

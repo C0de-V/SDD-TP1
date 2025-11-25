@@ -1,5 +1,7 @@
-package cal.tp1;
+package cal.tp1.presentation.controleurs;
 
+import cal.tp1.metier.modeles.Vente;
+import cal.tp1.metier.services.ServiceVente;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
