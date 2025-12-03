@@ -4,6 +4,7 @@ import cal.tp1.metier.modeles.Vente;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,6 +18,18 @@ public class VenteDAO {
 
 
     public void creerVente(Vente v) {
+        // DEBUG au début
+        System.out.println("=== DEBUG creerVente ===");
+        System.out.println("Date reçue: " + v.getDateVente());
+        System.out.println("Timestamp: " + v.getDateVente().getTime());
+
+        // Formater pour voir l'heure
+        SimpleDateFormat sdfFull = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z");
+        System.out.println("Date complète: " + sdfFull.format(v.getDateVente()));
+
+
+
+
         //Verification de la disponiblite des chaussettes
         for (Integer chaussetteId : v.getChaussettesId()) {
             String checkSQL = "SELECT * FROM Chaussette WHERE id = ? AND disponible = true";
@@ -63,12 +76,6 @@ public class VenteDAO {
 
             pstmt.setDate(1, new java.sql.Date(v.getDateVente().getTime())); //Code AI pour la date
 
-            // Créer une date SQL avec le même jour
-            java.sql.Date sqlDate = new java.sql.Date(v.getDateVente().getTime());
-
-            // Pour debug : afficher les dates
-            System.out.println("Date Java: " + v.getDateVente());
-            System.out.println("Date SQL: " + sqlDate);
 
             pstmt.setDouble(2, total);
             pstmt.executeUpdate();

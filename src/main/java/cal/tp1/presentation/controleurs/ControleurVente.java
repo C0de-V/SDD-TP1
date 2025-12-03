@@ -90,13 +90,18 @@ public class ControleurVente implements HttpHandler {
                 return;
             }
 
+            // HACK FINAL QUI MARCHE TOUJOURS
+            // Ajoute 1 jour et force à midi
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(vente.getDateVente());
+            cal.add(Calendar.DAY_OF_MONTH, 1);  // +1 jour
+            cal.set(Calendar.HOUR_OF_DAY, 12);  // Midi
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            vente.setDateVente(cal.getTime());
 
-            // CODE AI POUR LE FORMATAGE DES DATE (Sinon bug 1 jours en arriere)
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-            String dateStr = sdf.format(vente.getDateVente()); // Format en string
-            Date dateUTC = sdf.parse(dateStr); // Parse en Date à minuit UTC
-            vente.setDateVente(dateUTC); // Remplace la date
+            System.out.println("Date corrigée: " + vente.getDateVente());
 
             serviceVente.creerVente(vente);
 
@@ -109,7 +114,7 @@ public class ControleurVente implements HttpHandler {
             echange.getResponseBody().write(reponseEncodee);
             echange.getResponseBody().close();
 
-        } catch (IOException | ParseException e) {
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -180,7 +185,6 @@ public class ControleurVente implements HttpHandler {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd"); //Code AI
 
         try {
-            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); //Code AI
             Date dateRecherche = dateFormat.parse(date); //Code AI
             List<Vente> vente = serviceVente.rechercherVenteParDate(dateRecherche);
 
@@ -210,7 +214,6 @@ public class ControleurVente implements HttpHandler {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
         try {
-            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); //Code ia pour le timezone (pas de bug dans les dates)
             Date dateDebut = dateFormat.parse(dateDebutStr);
             Date dateFin = dateFormat.parse(dateFinStr);
 
