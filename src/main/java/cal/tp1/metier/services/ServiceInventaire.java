@@ -1,59 +1,35 @@
 package cal.tp1.metier.services;
 
+import cal.tp1.donnes.InventaireDAO;
 import cal.tp1.metier.modeles.Chaussette;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ServiceInventaire {
-    private final List<Chaussette> inventaire = new ArrayList<>();
+    private final InventaireDAO dao;
+
+    public ServiceInventaire (InventaireDAO daoInv) {
+        dao = daoInv;
+    }
 
     public void ajouterChaussette (Chaussette c) {
-        inventaire.add(c);
+        dao.ajouterChaussette(c);
     }
 
     public void modifierChaussette (int id, Chaussette c){
-        for (int i = 0; i < inventaire.size(); i++) {
-            if (inventaire.get(i).getIdentifiant() == id) {
-                inventaire.set(i, c);
-                break;
-            }
-        }
+        dao.modifierChaussette(id, c);
     }
 
     public void supprimerChaussette (int id) {
-        for (int i = 0; i < inventaire.size(); i++) {
-            Chaussette c = inventaire.get(i);
-            if (c.getIdentifiant() == id) {
-                inventaire.remove(i);
-                break;
-            }
-        }
+        dao.supprimerChaussette(id);
     }
 
     public List<Chaussette> listerChaussettes(){
-        return inventaire;
+        return dao.listerChaussettes();
     }
 
     public List<Chaussette> rechercherChaussette(String couleur, String taille) {
-        List<Chaussette> resultat = new ArrayList<>();
-
-        for (Chaussette chaussette : inventaire) {
-            boolean correspond = true;
-
-            if (couleur != null && !chaussette.getCouleur().equalsIgnoreCase(couleur)) {
-                correspond = false;
-            }
-
-            if (taille != null && !chaussette.getTaille().equalsIgnoreCase(taille)) {
-                correspond = false;
-            }
-
-            if (correspond) {
-                resultat.add(chaussette);
-            }
-        }
-
-        return resultat;
+        return dao.rechercherChaussette(couleur, taille);
     }
 }
