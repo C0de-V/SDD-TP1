@@ -38,12 +38,14 @@ public class ControleurChaussette implements HttpHandler {
                     } else {
                         rechercherChaussettes(echange, couleur, null);
                     }
-                } else if (filtre != null && filtre.contains("taille=")) {
-                    String taille = filtre.split("taille=")[1];
+                } else{
+                    if (filtre != null && filtre.contains("taille=")) {
+                        String taille = filtre.split("taille=")[1];
 
-                    rechercherChaussettes(echange, null, taille);
-                } else {
-                    listerChaussettes(echange);
+                        rechercherChaussettes(echange, null, taille);
+                    } else {
+                        listerChaussettes(echange);
+                    }
                 }
                 break;
             case "POST":
@@ -85,8 +87,7 @@ public class ControleurChaussette implements HttpHandler {
         try {
             Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
 
-            if (chaussette.getIdentifiant() <= 0 ||
-                    chaussette.getCouleur() == null ||
+            if (chaussette.getCouleur() == null ||
                     chaussette.getTaille() == null ||
                     chaussette.getTypeTissu() == null ||
                     chaussette.getPrix() <= 0) {

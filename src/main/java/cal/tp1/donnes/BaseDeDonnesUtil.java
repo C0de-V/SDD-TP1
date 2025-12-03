@@ -14,7 +14,7 @@ public class BaseDeDonnesUtil {
     public static void initialiser() {
         HikariConfig config = new HikariConfig();
 
-        config.setJdbcUrl("jdbc:h2:./data/hackathonDB");
+        config.setJdbcUrl("jdbc:h2:./data/HautLesBasDB");
         config.setUsername("HautLesBasDB");
         config.setPassword("1234");
         config.setDriverClassName("org.h2.Driver");
@@ -57,8 +57,8 @@ public class BaseDeDonnesUtil {
                         " vente_id INT NOT NULL," +
                         " chaussette_id INT NOT NULL," +
                         " PRIMARY KEY (vente_id, chaussette_id)," +
-                        " FOREIGN KEY (vente_id) REFERENCES Vente(id) ON DELETE CASCADE," +
-                        " FOREIGN KEY (chaussette_id) REFERENCES Chaussette(id) ON DELETE CASCADE" +
+                        " FOREIGN KEY (vente_id) REFERENCES Vente(id)," +
+                        " FOREIGN KEY (chaussette_id) REFERENCES Chaussette(id)" +
                         ");";
 
         try (Connection conn = dataSource.getConnection();

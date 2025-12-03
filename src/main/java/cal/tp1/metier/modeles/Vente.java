@@ -12,7 +12,7 @@ public class Vente {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd") //Code AI
     private Date dateVente;
     private double total;
-    private final List<Chaussette> chaussettes = new ArrayList<>();
+    private List<Integer> chaussettesId = new ArrayList<>();
 
     public Vente (int id, Date dateVente) {
         this.identifiant = id;
@@ -27,41 +27,41 @@ public class Vente {
         return identifiant;
     }
 
-    public Date getDateVente() {
-        return dateVente;
-    }
-
-    public double getTotal() {
-        return total;
-    }
-
-    public List<Chaussette> getChaussettes() {
-        return chaussettes;
-    }
-
     public void setIdentifiant(int identifiant) {
         this.identifiant = identifiant;
     }
 
 
+
+    public List<Integer> getChaussettesId() {
+        return chaussettesId;
+    }
+
+    public void setChaussettesId(List<Integer> chaussettesId) {
+        this.chaussettesId = chaussettesId;
+    }
+
+
+
+    public Date getDateVente() {
+        return dateVente;
+    }
+
     public void setDateVente(Date dateVente) {
         this.dateVente = dateVente;
+    }
+
+
+    public double getTotal() {
+        return total;
     }
 
     public void setTotal(double total) {
         this.total = total;
     }
 
-    public void ajouterChaussette (Chaussette chaussette) {
-        chaussettes.add(chaussette);
-        total = calculerTotal();
-    }
+    public void ajouterChaussette (int chaussette) {
+        chaussettesId.add(chaussette);
 
-    public double calculerTotal(){
-        double totalVente = 0.0;
-        for (Chaussette chaussette : chaussettes) {
-            totalVente += chaussette.getPrix();
-        }
-        return totalVente;
     }
 }

@@ -84,7 +84,7 @@ public class ControleurVente implements HttpHandler {
         try {
             Vente vente = mapper.readValue(lecteur, Vente.class);
 
-            if (vente.getDateVente() == null || vente.getChaussettes().isEmpty()) {
+            if (vente.getDateVente() == null || vente.getChaussettesId().isEmpty()) {
                 echange.sendResponseHeaders(400, -1);
                 return;
             }

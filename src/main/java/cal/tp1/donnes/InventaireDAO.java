@@ -81,7 +81,7 @@ public class InventaireDAO {
 
     public List<Chaussette> listerChaussettes(){
         List<Chaussette> chaussettes = new ArrayList<>();
-        String sql = "SELECT * FROM Chaussette";
+        String sql = "SELECT * FROM Chaussette WHERE disponible = TRUE ORDER BY id";
 
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement();
