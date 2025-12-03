@@ -69,4 +69,7 @@ public class ServiceVente {
         }
         return resultats;
     }
+
+    public List<Vente> rechercherVenteEntreDates (Date dateDebut, Date dateFin) {
+    }
 }

@@ -42,7 +42,8 @@ public class BaseDeDonnesUtil {
                         " couleur VARCHAR(50) NOT NULL," +
                         " taille VARCHAR(10) NOT NULL," +
                         " typeTissu VARCHAR(50) NOT NULL," +
-                        " prix DOUBLE NOT NULL" +
+                        " prix DOUBLE NOT NULL," +
+                        " disponible BOOLEAN DEFAULT TRUE" +
                         ");";
 
         String creationTableVenteSQL =
