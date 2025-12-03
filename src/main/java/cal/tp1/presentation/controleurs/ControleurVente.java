@@ -27,12 +27,27 @@ public class ControleurVente implements HttpHandler {
             case "GET":
                 String filtre = echange.getRequestURI().getQuery();
 
-                if (filtre != null && filtre.contains("id=")) {
-                    int id = Integer.parseInt(filtre.split("id=")[1]);
-                    rechercherVenteParId(echange, id);
-                } else if (filtre != null && filtre.contains("date=")) {
-                    String dateStr = filtre.split("date=")[1];
-                    rechercherVenteParDate(echange, dateStr);
+                if (filtre != null) {
+                    if (filtre.contains("id=")) {
+                        int id = Integer.parseInt(filtre.split("id=")[1]);
+                        rechercherVenteParId(echange, id);
+                    } else {
+                        if (filtre.contains("date=")) {
+                            String dateStr = filtre.split("date=")[1];
+                            rechercherVenteParDate(echange, dateStr);
+                        } else {
+                            if (filtre.contains("dateDebut=") && filtre.contains("dateFin=")) {
+                                String partieApresDebut = filtre.split("dateDebut=")[1];
+                                String[] parties = partieApresDebut.split("&dateFin=");
+                                String dateDebut = parties[0];
+                                String dateFin = parties[1];
+
+                                rechercherVenteEntreDates(echange, dateDebut, dateFin);
+                            } else {
+                                listerVentes(echange);
+                            }
+                        }
+                    }
                 } else {
                     listerVentes(echange);
                 }
@@ -175,6 +190,35 @@ public class ControleurVente implements HttpHandler {
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
+        }
+    }
+
+    private void rechercherVenteEntreDates(HttpExchange echange, String dateDebutStr, String dateFinStr) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+        try {
+            Date dateDebut = dateFormat.parse(dateDebutStr);
+            Date dateFin = dateFormat.parse(dateFinStr);
+
+            if (dateFin.before(dateDebut)) {
+                echange.sendResponseHeaders(400, -1);
+                return;
+            }
+
+            List<Vente> ventes = serviceVente.rechercherVenteEntreDates(dateDebut, dateFin);
+
+            ObjectMapper mapper = new ObjectMapper();
+            String reponse = mapper.writeValueAsString(ventes);
+            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            echange.sendResponseHeaders(200, reponseEncodee.length);
+
+            echange.getResponseBody().write(reponseEncodee);
+            echange.getResponseBody().close();
+
+        } catch (IOException | ParseException ex) {
+            throw new RuntimeException(ex);
         }
     }
 }

@@ -3,7 +3,6 @@ package cal.tp1.metier.services;
 import cal.tp1.donnes.InventaireDAO;
 import cal.tp1.metier.modeles.Chaussette;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ServiceInventaire {
