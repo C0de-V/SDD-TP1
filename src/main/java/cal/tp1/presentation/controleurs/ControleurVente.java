@@ -17,7 +17,11 @@ import java.util.List;
 import java.util.TimeZone;
 
 public class ControleurVente implements HttpHandler {
-    private final ServiceVente serviceVente = new ServiceVente(ControleurChaussette.serviceInventaire);
+    private final ServiceVente serviceVente;
+
+    public ControleurVente (ServiceVente serviceVente) {
+        this.serviceVente = serviceVente;
+    }
 
 
     public void handle (HttpExchange echange) throws IOException {
@@ -80,7 +84,7 @@ public class ControleurVente implements HttpHandler {
         try {
             Vente vente = mapper.readValue(lecteur, Vente.class);
 
-            if (vente.getIdentifiant() <= 0 || vente.getDateVente() == null || vente.getChaussettes().isEmpty()) {
+            if (vente.getDateVente() == null || vente.getChaussettes().isEmpty()) {
                 echange.sendResponseHeaders(400, -1);
                 return;
             }

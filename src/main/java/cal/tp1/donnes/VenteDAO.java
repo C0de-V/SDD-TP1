@@ -34,9 +34,6 @@ public class VenteDAO {
             }
         }
 
-
-
-        // 3. Créer la vente
         String venteSQL = "INSERT INTO Vente (dateVente, total) VALUES (?, ?)";
 
         try (Connection conn = dataSource.getConnection();
