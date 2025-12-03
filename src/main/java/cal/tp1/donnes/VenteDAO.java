@@ -5,6 +5,7 @@ import cal.tp1.metier.modeles.Vente;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -105,17 +106,150 @@ public class VenteDAO {
     }
 
     public List<Vente> listerVentes() {
+        List<Vente> ventes = new ArrayList<>();
 
+        String sql = "SELECT * FROM Vente ORDER BY dateVente DESC";
+
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Vente vente = new Vente();
+                vente.setIdentifiant(rs.getInt("id"));
+                vente.setDateVente(rs.getDate("dateVente"));
+                vente.setTotal(rs.getDouble("total"));
+
+                List<Chaussette> chaussettes = getChaussettesPourVente(vente.getIdentifiant());
+                for (Chaussette chaussette : chaussettes) {
+                    vente.ajouterChaussette(chaussette);
+                }
+
+                ventes.add(vente);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ventes;
     }
 
     public Vente rechercherVente(int id) {
+        String sql = "SELECT * FROM Vente WHERE id = ?";
 
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                Vente vente = new Vente();
+                vente.setIdentifiant(rs.getInt("id"));
+                vente.setDateVente(rs.getDate("dateVente"));
+                vente.setTotal(rs.getDouble("total"));
+
+                List<Chaussette> chaussettes = getChaussettesPourVente(id);
+                for (Chaussette chaussette : chaussettes) {
+                    vente.ajouterChaussette(chaussette);
+                }
+
+                return vente;
+            } else {
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public List<Vente> rechercherVenteParDate (Date date) {
+        List<Vente> ventes = new ArrayList<>();
 
+        String sql = "SELECT * FROM Vente WHERE dateVente = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setDate(1, new java.sql.Date(date.getTime())); //Code ai pour la date
+
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()) {
+                Vente vente = new Vente();
+                vente.setIdentifiant(rs.getInt("id"));
+                vente.setDateVente(rs.getDate("dateVente"));
+                vente.setTotal(rs.getDouble("total"));
+
+                List<Chaussette> chaussettes = getChaussettesPourVente(vente.getIdentifiant());
+                for (Chaussette chaussette : chaussettes) {
+                    vente.ajouterChaussette(chaussette);
+                }
+
+                ventes.add(vente);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ventes;
     }
 
     public List<Vente> rechercherVenteEntreDates (Date dateDebut, Date dateFin) {
+        List<Vente> ventes = new ArrayList<>();
+        String sql = "SELECT * FROM Vente WHERE dateVente BETWEEN ? AND ? ORDER BY dateVente DESC";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setDate(1, new java.sql.Date(dateDebut.getTime())); //Code ai pour la date
+            pstmt.setDate(2, new java.sql.Date(dateFin.getTime())); //Code ai pour la date
+
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()) {
+                Vente vente = new Vente();
+                vente.setIdentifiant(rs.getInt("id"));
+                vente.setDateVente(rs.getDate("dateVente"));
+                vente.setTotal(rs.getDouble("total"));
+
+                List<Chaussette> chaussettes = getChaussettesPourVente(vente.getIdentifiant());
+                for (Chaussette chaussette : chaussettes) {
+                    vente.ajouterChaussette(chaussette);
+                }
+
+                ventes.add(vente);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ventes;
+    }
+
+
+
+
+    private List<Chaussette> getChaussettesPourVente (int venteId) {
+        List<Chaussette> chaussettes = new ArrayList<>();
+        String sql = "SELECT *" +
+                "FROM Chaussette c JOIN Vente_Chaussette vc" +
+                    "ON c.id = vc.chaussette_id " +
+                "WHERE vc.vente_id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, venteId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                Chaussette chaussette = new Chaussette();
+                chaussette.setIdentifiant(rs.getInt("id"));
+                chaussette.setCouleur(rs.getString("couleur"));
+                chaussette.setTaille(rs.getString("taille"));
+                chaussette.setTypeTissu(rs.getString("typeTissu"));
+                chaussette.setPrix(rs.getDouble("prix"));
+                chaussettes.add(chaussette);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return chaussettes;
     }
 }

@@ -43,8 +43,13 @@ public class Vente {
         this.identifiant = identifiant;
     }
 
+
     public void setDateVente(Date dateVente) {
         this.dateVente = dateVente;
+    }
+
+    public void setTotal(double total) {
+        this.total = total;
     }
 
     public void ajouterChaussette (Chaussette chaussette) {
