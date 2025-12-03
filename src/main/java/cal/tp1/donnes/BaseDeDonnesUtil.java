@@ -57,7 +57,7 @@ public class BaseDeDonnesUtil {
                         " vente_id INT NOT NULL," +
                         " chaussette_id INT NOT NULL," +
                         " PRIMARY KEY (vente_id, chaussette_id)," +
-                        " FOREIGN KEY (vente_id) REFERENCES Vente(id)," +
+                        " FOREIGN KEY (vente_id) REFERENCES Vente(id) ON DELETE CASCADE," +
                         " FOREIGN KEY (chaussette_id) REFERENCES Chaussette(id)" +
                         ");";
 

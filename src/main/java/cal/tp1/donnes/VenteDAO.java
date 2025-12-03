@@ -62,6 +62,14 @@ public class VenteDAO {
              PreparedStatement pstmt = conn.prepareStatement(venteSQL, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setDate(1, new java.sql.Date(v.getDateVente().getTime())); //Code AI pour la date
+
+            // Créer une date SQL avec le même jour
+            java.sql.Date sqlDate = new java.sql.Date(v.getDateVente().getTime());
+
+            // Pour debug : afficher les dates
+            System.out.println("Date Java: " + v.getDateVente());
+            System.out.println("Date SQL: " + sqlDate);
+
             pstmt.setDouble(2, total);
             pstmt.executeUpdate();
 

@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
@@ -89,6 +90,14 @@ public class ControleurVente implements HttpHandler {
                 return;
             }
 
+
+            // CODE AI POUR LE FORMATAGE DES DATE (Sinon bug 1 jours en arriere)
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+            String dateStr = sdf.format(vente.getDateVente()); // Format en string
+            Date dateUTC = sdf.parse(dateStr); // Parse en Date à minuit UTC
+            vente.setDateVente(dateUTC); // Remplace la date
+
             serviceVente.creerVente(vente);
 
             String reponse = "La vente a bien été créée";
@@ -100,7 +109,7 @@ public class ControleurVente implements HttpHandler {
             echange.getResponseBody().write(reponseEncodee);
             echange.getResponseBody().close();
 
-        } catch (IOException e) {
+        } catch (IOException | ParseException e) {
             throw new RuntimeException(e);
         }
     }
@@ -201,6 +210,7 @@ public class ControleurVente implements HttpHandler {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
         try {
+            dateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); //Code ia pour le timezone (pas de bug dans les dates)
             Date dateDebut = dateFormat.parse(dateDebutStr);
             Date dateFin = dateFormat.parse(dateFinStr);
 
