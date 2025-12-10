@@ -100,10 +100,11 @@ public class ControleurChaussette implements HttpHandler {
 
         serviceInventaire.ajouterChaussette(chaussette);
 
-        String reponse = "La chaussette a bien été ajoutée";
+        String reponse = "{\"message\":\"La chaussette a bien été ajoutée\",\"chaussette\":" +
+                mapper.writeValueAsString(chaussette) + "}";
         byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
-        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
         echange.sendResponseHeaders(201, reponseEncodee.length);
 
         echange.getResponseBody().write(reponseEncodee);
@@ -122,10 +123,11 @@ public class ControleurChaussette implements HttpHandler {
 
         serviceInventaire.modifierChaussette(id, chaussette);
 
-        String reponse = "La chaussette a bien été modifiée";
+        String reponse = "{\"message\":\"La chaussette a bien été modifiée\",\"chaussette\":" +
+                mapper.writeValueAsString(chaussette) + "}";
         byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
-        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
         echange.sendResponseHeaders(200, reponseEncodee.length);
 
         echange.getResponseBody().write(reponseEncodee);

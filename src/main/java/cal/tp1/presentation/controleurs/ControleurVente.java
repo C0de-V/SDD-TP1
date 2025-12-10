@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
-import java.io.IO;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -14,10 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.TimeZone;
 
 public class ControleurVente implements HttpHandler {
     private final ServiceVente serviceVente;
@@ -115,10 +112,11 @@ public class ControleurVente implements HttpHandler {
         */
         serviceVente.creerVente(vente);
 
-        String reponse = "La vente a bien été créée";
+        String reponse = "{\"message\":\"La vente a bien été créée\",\"vente\":" +
+                mapper.writeValueAsString(vente) + "}";
         byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
-        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
         echange.sendResponseHeaders(201, reponseEncodee.length);
 
         echange.getResponseBody().write(reponseEncodee);
@@ -126,7 +124,7 @@ public class ControleurVente implements HttpHandler {
 
     }
 
-    private void annulerVente (HttpExchange echange, int id) throws SQLException{
+    private void annulerVente (HttpExchange echange, int id) throws SQLException, IOException{
         serviceVente.annulerVente(id);
 
         String reponse = "La vente a bien été annulée";

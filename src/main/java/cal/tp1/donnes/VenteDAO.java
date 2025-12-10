@@ -18,7 +18,8 @@ public class VenteDAO {
 
     public void creerVente(Vente v) throws SQLException {
 
-        v.setTotal(calculerTotal(v));
+        double total = calculerTotal(v);
+        v.setTotal(total);
 
         //Creer la vente
         String venteSQL = "INSERT INTO Vente (dateVente, total) VALUES (?, ?)";
