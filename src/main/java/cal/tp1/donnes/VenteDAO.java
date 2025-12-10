@@ -16,26 +16,9 @@ public class VenteDAO {
     }
 
 
-    public void creerVente(Vente v) {
-        //Trouve le total de la vente
-        double total = 0.0;
-        for (Integer chaussetteId : v.getChaussettesId()) {
-            String prixSQL = "SELECT prix FROM Chaussette WHERE id = ?";
-            try (Connection conn = dataSource.getConnection();
-                 PreparedStatement prixStmt = conn.prepareStatement(prixSQL)) {
+    public void creerVente(Vente v) throws SQLException {
 
-                prixStmt.setInt(1, chaussetteId);
-
-                ResultSet rs = prixStmt.executeQuery();
-                if (rs.next()) {
-                    total += rs.getDouble("prix");
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        v.setTotal(total);
-
+        v.setTotal(calculerTotal(v));
 
         //Creer la vente
         String venteSQL = "INSERT INTO Vente (dateVente, total) VALUES (?, ?)";
@@ -52,10 +35,7 @@ public class VenteDAO {
                     v.setIdentifiant(rs.getInt(1));
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
-
 
         String updateSQL = "UPDATE Chaussette SET vente_id = ? WHERE id = ?";
 
@@ -67,12 +47,10 @@ public class VenteDAO {
                 updateStmt.setInt(2, chaussetteId);
                 updateStmt.executeUpdate();
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
-    public void annulerVente (int id) {
+    public void annulerVente (int id) throws SQLException {
         String deleteSQL = "DELETE FROM Vente WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
@@ -84,12 +62,10 @@ public class VenteDAO {
             if (ligneAffectee == 0) {
                 throw new RuntimeException("Aucune vente avec l'ID: " + id);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
-    public List<Vente> listerVentes() {
+    public List<Vente> listerVentes() throws SQLException {
         List<Vente> ventes = new ArrayList<>();
 
         String sql = "SELECT * FROM Vente ORDER BY dateVente DESC";
@@ -109,13 +85,11 @@ public class VenteDAO {
 
                 ventes.add(vente);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
         return ventes;
     }
 
-    public Vente rechercherVente(int id) {
+    public Vente rechercherVente(int id) throws  SQLException{
         String sql = "SELECT * FROM Vente WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
@@ -137,12 +111,10 @@ public class VenteDAO {
             } else {
                 return null;
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
-    public List<Vente> rechercherVenteParDate (Date date) {
+    public List<Vente> rechercherVenteParDate (Date date) throws SQLException {
         List<Vente> ventes = new ArrayList<>();
 
         String sql = "SELECT * FROM Vente WHERE dateVente = ?";
@@ -164,13 +136,11 @@ public class VenteDAO {
 
                 ventes.add(vente);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
         return ventes;
     }
 
-    public List<Vente> rechercherVenteEntreDates (Date dateDebut, Date dateFin) {
+    public List<Vente> rechercherVenteEntreDates (Date dateDebut, Date dateFin) throws SQLException {
         List<Vente> ventes = new ArrayList<>();
         String sql = "SELECT * FROM Vente WHERE dateVente BETWEEN ? AND ? ORDER BY dateVente DESC";
 
@@ -192,8 +162,6 @@ public class VenteDAO {
 
                 ventes.add(vente);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
         return ventes;
     }
@@ -218,5 +186,24 @@ public class VenteDAO {
             throw new RuntimeException(e);
         }
         return idChaussettes;
+    }
+
+
+    private double calculerTotal(Vente v) throws SQLException {
+        double total = 0.0;
+        for (Integer chaussetteId : v.getChaussettesId()) {
+            String prixSQL = "SELECT prix FROM Chaussette WHERE id = ?";
+            try (Connection conn = dataSource.getConnection();
+                 PreparedStatement prixStmt = conn.prepareStatement(prixSQL)) {
+
+                prixStmt.setInt(1, chaussetteId);
+
+                ResultSet rs = prixStmt.executeQuery();
+                if (rs.next()) {
+                    total += rs.getDouble("prix");
+                }
+            }
+        }
+        return total;
     }
 }

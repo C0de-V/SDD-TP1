@@ -38,10 +38,6 @@ public class ServiceInventaire {
         dao.ajouterChaussette(c);
     }
 
-
-
-
-
     public void modifierChaussette (int id, Chaussette c) throws SQLException {
         if (id <= 0) {
             throw new IllegalArgumentException("L'ID doit être un nombre positif");
@@ -91,6 +87,11 @@ public class ServiceInventaire {
     }
 
     public List<Chaussette> rechercherChaussette(String couleur, String taille) throws SQLException {
+        if ((couleur == null || couleur.trim().isEmpty()) &&
+                (taille == null || taille.trim().isEmpty())) {
+            throw new IllegalArgumentException("Au moins un paramètre de recherche (couleur ou taille) doit être fourni");
+        }
+
         return dao.rechercherChaussette(couleur, taille);
     }
 
