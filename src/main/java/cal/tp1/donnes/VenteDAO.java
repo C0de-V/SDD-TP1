@@ -166,9 +166,6 @@ public class VenteDAO {
         return ventes;
     }
 
-
-
-
     private List<Integer> getChaussettesIdsPourVente (int venteId) {
         List<Integer> idChaussettes = new ArrayList<>();
         String checkSQL = "SELECT id FROM Chaussette WHERE vente_id = ?";
