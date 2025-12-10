@@ -36,35 +36,28 @@ public class BaseDeDonnesUtil {
 
         System.out.println("✓ Pool de connexion initialisé");
 
-        String creationTableChaussetteSQL =
-                        "CREATE TABLE IF NOT EXISTS Chaussette (" +
-                        " id INT PRIMARY KEY AUTO_INCREMENT," +
-                        " couleur VARCHAR(50) NOT NULL," +
-                        " taille VARCHAR(10) NOT NULL," +
-                        " typeTissu VARCHAR(50) NOT NULL," +
-                        " prix DOUBLE NOT NULL," +
-                        " disponible BOOLEAN DEFAULT TRUE" +
-                        ");";
 
-        String creationTableVenteSQL =
-                "CREATE TABLE IF NOT EXISTS Vente (" +
-                        " id INT PRIMARY KEY AUTO_INCREMENT," +
-                        " dateVente DATE NOT NULL," +
-                        " total DOUBLE NOT NULL" +
+        String creationTables =
+                        "CREATE TABLE IF NOT EXISTS Vente (" +
+                        "    id INT PRIMARY KEY AUTO_INCREMENT," +
+                        "    dateVente DATE NOT NULL," +
+                        "    total DOUBLE NOT NULL" +
                         ");" +
 
-                        "CREATE TABLE IF NOT EXISTS Vente_Chaussette (" +
-                        " vente_id INT NOT NULL," +
-                        " chaussette_id INT NOT NULL," +
-                        " PRIMARY KEY (vente_id, chaussette_id)," +
-                        " FOREIGN KEY (vente_id) REFERENCES Vente(id) ON DELETE CASCADE," +
-                        " FOREIGN KEY (chaussette_id) REFERENCES Chaussette(id)" +
+
+                        "CREATE TABLE IF NOT EXISTS Chaussette (" +
+                        "    id INT PRIMARY KEY AUTO_INCREMENT," +
+                        "    couleur VARCHAR(50) NOT NULL," +
+                        "    taille VARCHAR(10) NOT NULL," +
+                        "    typeTissu VARCHAR(50) NOT NULL," +
+                        "    prix DOUBLE NOT NULL," +
+                        "    vente_id INT," +
+                        "    FOREIGN KEY (vente_id) REFERENCES Vente(id) ON DELETE SET NULL" +
                         ");";
 
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement()) {
-            stmt.execute(creationTableChaussetteSQL);
-            stmt.execute(creationTableVenteSQL);
+            stmt.execute(creationTables);
 
         } catch (SQLException e) {
             e.printStackTrace();

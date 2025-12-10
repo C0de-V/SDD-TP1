@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.List;
 
 public class ControleurChaussette implements HttpHandler {
@@ -74,94 +75,91 @@ public class ControleurChaussette implements HttpHandler {
             default:
                 echange.sendResponseHeaders(405, -1);
                 break;
+        } catch (IllegalArgumentException e) {
+            envoyerErreur(echange, 400, e.getMessage());
+        } catch (SQLException e) {
+            envoyerErreur(echange, 500, "Erreur de base de données: " + e.getMessage());
+        } catch (IOException e) {
+            envoyerErreur(echange, 400, "Requête invalide: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            envoyerErreur(echange, 400, "Format de données invalide");
+        } catch (Exception e) {
+            envoyerErreur(echange, 500, "Erreur interne du serveur");
         }
     }
 
 
-    private void ajouterChaussette (HttpExchange echange) {
+    private void ajouterChaussette (HttpExchange echange) throws IOException, SQLException {
         InputStream corpRequete = echange.getRequestBody();
         InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
 
         ObjectMapper mapper = new ObjectMapper();
 
-        try {
-            Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
+        Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
 
-            if (chaussette.getCouleur() == null ||
-                    chaussette.getTaille() == null ||
-                    chaussette.getTypeTissu() == null ||
-                    chaussette.getPrix() <= 0) {
+        if (chaussette.getCouleur() == null ||
+                chaussette.getTaille() == null ||
+                chaussette.getTypeTissu() == null ||
+                chaussette.getPrix() <= 0) {
 
-                echange.sendResponseHeaders(400, -1);
-                return;
-            }
-
-
-            serviceInventaire.ajouterChaussette(chaussette);
-
-            String reponse = "La chaussette a bien été ajoutée";
-            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
-
-            echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
-            echange.sendResponseHeaders(201, reponseEncodee.length);
-
-            echange.getResponseBody().write(reponseEncodee);
-            echange.getResponseBody().close();
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            echange.sendResponseHeaders(400, -1);
+            return;
         }
+
+
+        serviceInventaire.ajouterChaussette(chaussette);
+
+        String reponse = "La chaussette a bien été ajoutée";
+        byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.sendResponseHeaders(201, reponseEncodee.length);
+
+        echange.getResponseBody().write(reponseEncodee);
+        echange.getResponseBody().close();
     }
 
-    private void modifierChaussette (HttpExchange echange, int id){
+    private void modifierChaussette (HttpExchange echange, int id) throws IOException, SQLException{
         InputStream corpRequete = echange.getRequestBody();
         InputStreamReader lecteur = new InputStreamReader(corpRequete, StandardCharsets.UTF_8);
 
         ObjectMapper mapper = new ObjectMapper();
 
-        try {
-            Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
+        Chaussette chaussette = mapper.readValue(lecteur, Chaussette.class);
 
-            if (chaussette.getCouleur() == null ||
-                    chaussette.getTaille() == null ||
-                    chaussette.getTypeTissu() == null ||
-                    chaussette.getPrix() <= 0) {
+        if (chaussette.getCouleur() == null ||
+                chaussette.getTaille() == null ||
+                chaussette.getTypeTissu() == null ||
+                chaussette.getPrix() <= 0) {
 
-                echange.sendResponseHeaders(400, -1);
-                return;
-            }
-            chaussette.setIdentifiant(id);
-
-            serviceInventaire.modifierChaussette(id, chaussette);
-
-            String reponse = "La chaussette a bien été modifiée";
-            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
-
-            echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
-            echange.sendResponseHeaders(200, reponseEncodee.length);
-
-            echange.getResponseBody().write(reponseEncodee);
-            echange.getResponseBody().close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            echange.sendResponseHeaders(400, -1);
+            return;
         }
+        chaussette.setIdentifiant(id);
+
+        serviceInventaire.modifierChaussette(id, chaussette);
+
+        String reponse = "La chaussette a bien été modifiée";
+        byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+
+        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.sendResponseHeaders(200, reponseEncodee.length);
+
+        echange.getResponseBody().write(reponseEncodee);
+        echange.getResponseBody().close();
     }
 
     private void supprimerChaussette (HttpExchange echange, int id){
-        try {
-            serviceInventaire.supprimerChaussette(id);
+        serviceInventaire.supprimerChaussette(id);
 
-            String reponse = "La chaussette a bien été supprimée";
-            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+        String reponse = "La chaussette a bien été supprimée";
+        byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
-            echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
-            echange.sendResponseHeaders(200, reponseEncodee.length);
+        echange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        echange.sendResponseHeaders(200, reponseEncodee.length);
 
-            echange.getResponseBody().write(reponseEncodee);
-            echange.getResponseBody().close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        echange.getResponseBody().write(reponseEncodee);
+        echange.getResponseBody().close();
     }
 
     private void listerChaussettes (HttpExchange echange){
@@ -169,18 +167,14 @@ public class ControleurChaussette implements HttpHandler {
 
         ObjectMapper mapper = new ObjectMapper();
 
-        try {
-            String reponse = mapper.writeValueAsString(chaussettes);
-            byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
+        String reponse = mapper.writeValueAsString(chaussettes);
+        byte[] reponseEncodee = reponse.getBytes(StandardCharsets.UTF_8);
 
-            echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
-            echange.sendResponseHeaders(200, reponseEncodee.length);
+        echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+        echange.sendResponseHeaders(200, reponseEncodee.length);
 
-            echange.getResponseBody().write(reponseEncodee);
-            echange.getResponseBody().close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        echange.getResponseBody().write(reponseEncodee);
+        echange.getResponseBody().close();
     }
 
     private void rechercherChaussettes (HttpExchange echange, String couleur, String taille){

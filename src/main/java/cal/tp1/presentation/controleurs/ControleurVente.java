@@ -90,6 +90,10 @@ public class ControleurVente implements HttpHandler {
                 return;
             }
 
+
+            /*
+            //CODE AI (Formatage de la date sinon ca ne fonctionne pas (ca ajoute un jour avant))
+            // ---------------------------------------
             // HACK FINAL QUI MARCHE TOUJOURS
             // Ajoute 1 jour et force à midi
             Calendar cal = Calendar.getInstance();
@@ -100,6 +104,9 @@ public class ControleurVente implements HttpHandler {
             cal.set(Calendar.SECOND, 0);
             cal.set(Calendar.MILLISECOND, 0);
             vente.setDateVente(cal.getTime());
+            // ---------------------------------------
+            */
+
 
             System.out.println("Date corrigée: " + vente.getDateVente());
 

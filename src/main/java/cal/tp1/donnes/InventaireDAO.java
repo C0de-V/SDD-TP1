@@ -15,7 +15,7 @@ public class InventaireDAO {
     }
 
 
-    public void ajouterChaussette (Chaussette c) {
+    public void ajouterChaussette (Chaussette c) throws SQLException{
         String sql = "INSERT INTO Chaussette (couleur, taille, typeTissu, prix) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = dataSource.getConnection();
@@ -33,13 +33,11 @@ public class InventaireDAO {
                     c.setIdentifiant(rs.getInt(1));
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
 
-    public void modifierChaussette (int id, Chaussette c) {
+    public void modifierChaussette (int id, Chaussette c) throws SQLException {
         String sql = "UPDATE Chaussette SET couleur = ?, taille = ?, typeTissu = ?, prix = ? WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
@@ -51,17 +49,11 @@ public class InventaireDAO {
             pstmt.setDouble(4, c.getPrix());
             pstmt.setInt(5, id);
 
-            int ligneAffectee = pstmt.executeUpdate();
-
-            if (ligneAffectee == 0) {
-                throw new RuntimeException("Aucune chaussette avec l'ID: " + id);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            pstmt.executeUpdate();
         }
     }
 
-    public void supprimerChaussette (int id){
+    public void supprimerChaussette (int id) throws SQLException {
         String sql = "DELETE FROM Chaussette WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
@@ -69,19 +61,13 @@ public class InventaireDAO {
 
             pstmt.setInt(1, id);
 
-            int ligneAffectee = pstmt.executeUpdate();
-
-            if (ligneAffectee == 0) {
-                throw new RuntimeException("Aucune chaussette avec l'ID: " + id);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            pstmt.executeUpdate();
         }
     }
 
-    public List<Chaussette> listerChaussettes(){
+    public List<Chaussette> listerChaussettes() throws SQLException {
         List<Chaussette> chaussettes = new ArrayList<>();
-        String sql = "SELECT * FROM Chaussette WHERE disponible = TRUE ORDER BY id";
+        String sql = "SELECT * FROM Chaussette WHERE vente_id IS NULL ORDER BY id";
 
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement();
@@ -96,23 +82,21 @@ public class InventaireDAO {
                 chaussette.setPrix(rs.getDouble("prix"));
                 chaussettes.add(chaussette);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
         return chaussettes;
     }
 
-    public List<Chaussette> rechercherChaussette(String couleur, String taille) {
+    public List<Chaussette> rechercherChaussette(String couleur, String taille) throws SQLException {
         List<Chaussette> resultat = new ArrayList<>();
 
         String sql;
 
         if (couleur != null && taille != null) {
-            sql = "SELECT * FROM Chaussette WHERE couleur = ? AND taille = ? ORDER BY id";
+            sql = "SELECT * FROM Chaussette WHERE couleur = ? AND taille = ? AND vente_id IS NULL ORDER BY id";
         } else if (couleur != null) {
-            sql = "SELECT * FROM Chaussette WHERE couleur = ? ORDER BY id";
+            sql = "SELECT * FROM Chaussette WHERE couleur = ? AND vente_id IS NULL ORDER BY id";
         } else {
-            sql = "SELECT * FROM Chaussette WHERE taille = ? ORDER BY id";
+            sql = "SELECT * FROM Chaussette WHERE taille = ? AND vente_id IS NULL ORDER BY id";
         }
 
         try (Connection conn = dataSource.getConnection();
@@ -138,10 +122,30 @@ public class InventaireDAO {
                 chaussette.setPrix(rs.getDouble("prix"));
                 resultat.add(chaussette);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
 
         return resultat;
+    }
+
+
+    public List<Chaussette> recupererToutesChaussettes() throws SQLException {
+        List<Chaussette> chaussettes = new ArrayList<>();
+        String sql = "SELECT * FROM Chaussette";
+
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Chaussette chaussette = new Chaussette();
+                chaussette.setIdentifiant(rs.getInt("id"));
+                chaussette.setCouleur(rs.getString("couleur"));
+                chaussette.setTaille(rs.getString("taille"));
+                chaussette.setTypeTissu(rs.getString("typeTissu"));
+                chaussette.setPrix(rs.getDouble("prix"));
+                chaussettes.add(chaussette);
+            }
+        }
+        return chaussettes;
     }
 }

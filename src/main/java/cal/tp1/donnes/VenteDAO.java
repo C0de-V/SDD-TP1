@@ -4,7 +4,6 @@ import cal.tp1.metier.modeles.Vente;
 
 import javax.sql.DataSource;
 import java.sql.*;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -18,36 +17,6 @@ public class VenteDAO {
 
 
     public void creerVente(Vente v) {
-        // DEBUG au début
-        System.out.println("=== DEBUG creerVente ===");
-        System.out.println("Date reçue: " + v.getDateVente());
-        System.out.println("Timestamp: " + v.getDateVente().getTime());
-
-        // Formater pour voir l'heure
-        SimpleDateFormat sdfFull = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss z");
-        System.out.println("Date complète: " + sdfFull.format(v.getDateVente()));
-
-
-
-
-        //Verification de la disponiblite des chaussettes
-        for (Integer chaussetteId : v.getChaussettesId()) {
-            String checkSQL = "SELECT * FROM Chaussette WHERE id = ? AND disponible = true";
-
-            try (Connection conn = dataSource.getConnection();
-                 PreparedStatement pstmt = conn.prepareStatement(checkSQL)) {
-
-                pstmt.setInt(1, chaussetteId);
-                ResultSet rs = pstmt.executeQuery();
-
-                if (!rs.next()) {
-                    throw new RuntimeException("Chaussette " + chaussetteId + " n'existe pas ou n'est pas disponible");
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
         //Trouve le total de la vente
         double total = 0.0;
         for (Integer chaussetteId : v.getChaussettesId()) {
@@ -75,8 +44,6 @@ public class VenteDAO {
              PreparedStatement pstmt = conn.prepareStatement(venteSQL, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setDate(1, new java.sql.Date(v.getDateVente().getTime())); //Code AI pour la date
-
-
             pstmt.setDouble(2, total);
             pstmt.executeUpdate();
 
@@ -90,21 +57,14 @@ public class VenteDAO {
         }
 
 
-        //On fait le lien entre la vente et la chaussette (1 par une)
-        String linkSQL = "INSERT INTO Vente_Chaussette (vente_id, chaussette_id) VALUES (?, ?)";
-        String updateSQL = "UPDATE Chaussette SET disponible = false WHERE id = ?";
+        String updateSQL = "UPDATE Chaussette SET vente_id = ? WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement linkStmt = conn.prepareStatement(linkSQL);
              PreparedStatement updateStmt = conn.prepareStatement(updateSQL)) {
 
             for (Integer chaussetteId : v.getChaussettesId()) {
-
-                linkStmt.setInt(1, v.getIdentifiant());
-                linkStmt.setInt(2, chaussetteId);
-                linkStmt.executeUpdate();
-
-                updateStmt.setInt(1, chaussetteId);
+                updateStmt.setInt(1, v.getIdentifiant());
+                updateStmt.setInt(2, chaussetteId);
                 updateStmt.executeUpdate();
             }
         } catch (SQLException e) {
@@ -113,18 +73,6 @@ public class VenteDAO {
     }
 
     public void annulerVente (int id) {
-        String updateSQL = "UPDATE Chaussette SET disponible = true WHERE id IN (SELECT chaussette_id FROM Vente_Chaussette WHERE vente_id = ?)";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(updateSQL)) {
-
-            pstmt.setInt(1, id);
-            pstmt.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
         String deleteSQL = "DELETE FROM Vente WHERE id = ?";
 
         try (Connection conn = dataSource.getConnection();
@@ -255,16 +203,16 @@ public class VenteDAO {
 
     private List<Integer> getChaussettesIdsPourVente (int venteId) {
         List<Integer> idChaussettes = new ArrayList<>();
-        String sql = "SELECT chaussette_id FROM Vente_Chaussette WHERE vente_id = ?";
+        String checkSQL = "SELECT id FROM Chaussette WHERE vente_id = ?";
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(checkSQL)) {
 
             pstmt.setInt(1, venteId);
 
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                idChaussettes.add(rs.getInt("chaussette_id"));
+                idChaussettes.add(rs.getInt("id"));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
