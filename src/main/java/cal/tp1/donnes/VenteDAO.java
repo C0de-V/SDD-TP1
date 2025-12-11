@@ -167,6 +167,24 @@ public class VenteDAO {
         return ventes;
     }
 
+
+    public List<Integer> getChaussettesDisponibles() throws SQLException {
+        List<Integer> chaussettesDisponubles = new ArrayList<>();
+        String sql = "SELECT id FROM Chaussette WHERE vente_id IS NULL";
+
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                chaussettesDisponubles.add(rs.getInt("id"));
+            }
+        }
+
+        return chaussettesDisponubles;
+    }
+
+
     private List<Integer> getChaussettesIdsPourVente (int venteId) {
         List<Integer> idChaussettes = new ArrayList<>();
         String checkSQL = "SELECT id FROM Chaussette WHERE vente_id = ?";

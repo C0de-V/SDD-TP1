@@ -29,6 +29,10 @@ public class ServiceVente {
             throw new IllegalArgumentException("La vente doit contenir au moins une chaussette");
         }
 
+        if (!chaussettesDisponible(v)) {
+            throw new IllegalArgumentException("Une ou plusieurs chaussettes ne sont pas disponibles ");
+        }
+
         dao.creerVente(v);
     }
 
@@ -95,5 +99,22 @@ public class ServiceVente {
             }
         }
         return false;
+    }
+
+
+    private boolean chaussettesDisponible(Vente v) throws SQLException {
+        if (v == null || v.getChaussettesId() == null || v.getChaussettesId().isEmpty()) {
+            return false;
+        }
+
+        List<Integer> chaussettesDispo = dao.getChaussettesDisponibles();
+
+        for (Integer id : v.getChaussettesId()) {
+            if (!chaussettesDispo.contains(id)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

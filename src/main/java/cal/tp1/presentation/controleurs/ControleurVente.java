@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -95,7 +96,7 @@ public class ControleurVente implements HttpHandler {
 
         Vente vente = mapper.readValue(lecteur, Vente.class);
 
-        /*
+
         //CODE AI (Formatage de la date sinon ca ne fonctionne pas (ca ajoute un jour avant))
         // ---------------------------------------
         // HACK FINAL QUI MARCHE TOUJOURS
@@ -109,7 +110,7 @@ public class ControleurVente implements HttpHandler {
         cal.set(Calendar.MILLISECOND, 0);
         vente.setDateVente(cal.getTime());
         // ---------------------------------------
-        */
+
         serviceVente.creerVente(vente);
 
         String reponse = "{\"message\":\"La vente a bien été créée\",\"vente\":" +
