@@ -478,10 +478,15 @@ Avec format de json invalide (il manque couleur, taille, tyoeTissu ou prix):
 - Réponses possibles attendus (dépendamment de l'attribut manquant):
 
 
-1. La couleur est obligatoire
-2. La taille est obligatoire
-3. Le type de tissu est obligatoire
-4. Le prix doit être supérieur à 0
+**Body:**
+```json
+La couleur est obligatoire
+La taille est obligatoire
+Le type de tissu est obligatoire
+Le prix doit être supérieur à 0
+```
+
+**1 des 4**
 
 ### Modifier une chaussette existante dans l'inventaire:
 
@@ -504,11 +509,12 @@ http://localhost:8000/inventaire?id=999`
 - Code de retour attendu: 400
 - Réponse attendus:
 
+```json
 La chaussette avec l'ID 999 n'existe pas
+```
 
 
-
-**Essayer de faire modifier une chaussette existante avec un format invalide:**
+Essayer de faire modifier une chaussette existante avec un format invalide:
 
 **PUT** `
 http://localhost:8000/inventaire?id=1`
@@ -528,21 +534,31 @@ Avec format de json invalide (il manque couleur, taille, tyoeTissu ou prix):
 - Réponses possibles attendus (dépendamment de l'attribut manquant):
 
 
-1. "La couleur est obligatoire"
-2. "La taille est obligatoire"
-3. "Le type de tissu est obligatoire"
-4. "Le prix doit être supérieur à 0"
+**Body:**
+```json
+La couleur est obligatoire
+La taille est obligatoire
+Le type de tissu est obligatoire
+Le prix doit être supérieur à 0
+```
 
+**1 des 4**
 
 ### Supprimer une chaussette par identifiant:
+
+
+Supprimer une chaussette avec un id invalide:
 
 **DELETE** `
 http://localhost:8000/inventaire?id=999`
 
-
 - Code de retour attendu: 400
 - Réponse attendu:
-  "La chaussette avec l'ID 999 n'existe pas"
+
+**Body:**
+```json
+La chaussette avec l'ID 999 n'existe pas
+```
 
 ---
 ### Ventes:
@@ -573,6 +589,7 @@ Une ou plusieurs chaussettes ne sont pas disponibles
 ### Récupérer une vente avec un id
 
 Obtenir une vente avec un id inexistant:
+
 **GET** `
 http://localhost:8000/ventes?id=999`
 
